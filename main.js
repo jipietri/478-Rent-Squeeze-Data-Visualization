@@ -13,7 +13,6 @@ function showTip(ev, html) {
   tip.style('left', x + 'px').style('top', y + 'px');
 }
 const hideTip = () => tip.style('opacity', 0);
-// burden categories for the map (Ch.3) and the glyphs (Ch.4b): green → yellow → orange → red as the burden rises
 const GLYPH_BINS = [.48, .52, .56];
 const GLYPH_COLORS = ['#2e9e5b', '#f6d32d', '#f07c1b', '#d62f2f'];
 const GLYPH_LABS = ['Less burdened (< 48%)', 'Moderately (48–52%)', 'Burdened (52–56%)', 'Very burdened (≥ 56%)'];
@@ -60,7 +59,7 @@ Promise.all([
   d3.select('.hero').append('p').attr('class', 'gap-msg').text('The data could not be loaded. Serve this folder over HTTP (for example python3 -m http.server) rather than opening the file directly.');
 });
 
-// ---------- Chapter 1: hook tiles ----------
+// Chapter 1: hook tiles
 function hook(phx) {
   const a = phx.years.find(y => y.year === 2015), b = phx.years.find(y => y.year === 2024);
   const tiles = [
@@ -73,7 +72,7 @@ function hook(phx) {
     .html(d => `<div class="lab">${d.lab}</div><div class="val">${d.val}</div><div class="sub">${d.sub}</div>`);
 }
 
-// ---------- Chapter 2: slope chart ----------
+// Chapter 2: slope chart
 function slope(data) {
   const W = 960, H = 560, m = { t: 36, r: 210, b: 24, l: 210 };
   const svg = d3.select('#slope').append('svg').attr('viewBox', [0, 0, W, H]);
@@ -127,7 +126,7 @@ function slope(data) {
     `<span style="color:${C.muted}">2015 → 2024, nominal dollars · hover a line for values</span>`);
 }
 
-// ---------- Chapter 3: choropleth ----------
+// Chapter 3: choropleth
 function map(burden, cbsaTopo, stateTopo, onSelect) {
   const W = 960, H = 580;
   const svg = d3.select('#map').append('svg').attr('viewBox', [0, 0, W, H]);
@@ -172,7 +171,7 @@ function map(burden, cbsaTopo, stateTopo, onSelect) {
   return { render };
 }
 
-// ---------- Chapter 4: connected scatterplot with scroll steps ----------
+// Chapter 4: connected scatterplot with scroll steps
 function scatter(data) {
   const W = 680, H = 560, m = { t: 20, r: 20, b: 46, l: 64 };
   const svg = d3.select('#scatter').append('svg').attr('viewBox', [0, 0, W, H]);
@@ -192,7 +191,7 @@ function scatter(data) {
   svg.append('line').attr('x1', x(x0)).attr('y1', y(.3 * x0)).attr('x2', x(x1)).attr('y2', y(.3 * x1))
     .attr('stroke', C.ink2).attr('stroke-dasharray', '6 4').attr('stroke-width', 1.5);
   svg.append('text').attr('class', 'lbl strong').attr('x', x(x1) - 4).attr('y', y(.3 * x1) + 16).attr('text-anchor', 'end').text('30% of income');
-  svg.append('text').attr('class', 'lbl').attr('x', m.l + 8).attr('y', m.t + 12).text('Above the line: rent-burdened');
+  svg.append('text').attr('class', 'lbl').attr('x', m.l + 8).attr('y', m.t + 12).text('Above the line = rent-burdened');
   svg.append('defs').selectAll('marker').data([['a-muted', '#5d5b55'], ['a-focus', C.focus]]).join('marker')
     .attr('id', d => d[0]).attr('viewBox', '0 0 10 10').attr('refX', 6).attr('refY', 5).attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto')
     .append('path').attr('d', 'M0,0L10,5L0,10z').attr('fill', d => d[1]);
@@ -238,7 +237,7 @@ function scatter(data) {
   return { select(code) { picked = data.some(d => d.cbsa === code) ? code : null; draw(); }, setStep(s) { step = s; d3.selectAll('.step').classed('active', function () { return +this.dataset.step === s; }); draw(); } };
 }
 
-// ---------- Chapter 4b: trajectory glyphs morph from income–rent space to the map ----------
+// Chapter 4b: trajectory glyphs morph from income–rent space to the map
 function morph(data, burden, cbsaTopo, stateTopo) {
   const W = 960, H = 600, m = { t: 20, r: 24, b: 46, l: 70 };
   const svg = d3.select('#morph').append('svg').attr('viewBox', [0, 0, W, H])
@@ -350,9 +349,8 @@ function morph(data, burden, cbsaTopo, stateTopo) {
     `<span class="glyph-key"><svg width="62" height="34" aria-hidden="true"><path d="M6,30L30,6" stroke="${C.muted}" stroke-width="1.2"/><path d="M6,30L14,16L20,4" stroke="${C.ink2}" stroke-width="2" fill="none"/><path d="M6,30L24,22L40,16" stroke="${C.ink2}" stroke-width="2" fill="none" stroke-dasharray="4 2"/></svg>Grey tick = equal growth. Steeper than the tick = rent outpaced income; flatter = income kept pace. Arrow points to 2024.</span>`);
 }
 
-// ---------- Chapter 5: jobs vs. income needed ----------
+// Chapter 5: jobs vs. income needed
 function jobs(metros, top50, byCode) {
-  // ---- diverging gap chart across the top 49
   let gapJob = 'teacher';
   const segs = d3.select('#gap-job').selectAll('button').data(JOBS).join('button').attr('type', 'button')
     .text(j => j.short).on('click', (ev, j) => { gapJob = j.key; renderGaps(); });
@@ -401,7 +399,7 @@ function jobs(metros, top50, byCode) {
   renderGaps();
 }
 
-// ---------- Chapter 6: budget treemap ----------
+// Chapter 6: budget treemap
 function budget(B, byCode) {
   const W = 640, H = 420;
   const svg = d3.select('#treemap').append('svg').attr('viewBox', [0, 0, W, H]).attr('role', 'img')
@@ -450,8 +448,7 @@ function budget(B, byCode) {
   render(0, false);
 }
 
-// ---------- Chapter 7: pick your metro and job ----------
-// a short list of well-known cities keeps the picker simple
+// Chapter 7: pick your metro and job
 const CLOSE_CITIES = ['35620', '31080', '16980', '26420', '38060', '37980', '41740', '19100', '12420', '41860',
   '42660', '19740', '47900', '14460', '34980', '29820', '38900', '12060', '33100', '45300'];
 function closer(metros, byCode) {
