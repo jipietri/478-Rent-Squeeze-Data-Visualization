@@ -13,11 +13,11 @@ function showTip(ev, html) {
   tip.style('left', x + 'px').style('top', y + 'px');
 }
 const hideTip = () => tip.style('opacity', 0);
-// burden-share classes shared by the map (Ch.3) and the glyphs (Ch.4b)
-const BURDEN_BINS = [.44, .48, .52, .56];
-const BURDEN_RAMP = ['#cde2fb', '#86b6ef', '#3987e5', '#1c5cab', '#0d366b'];
-const BURDEN_LABS = ['< 44%', '44–48%', '48–52%', '52–56%', '≥ 56%'];
-const burdenColor = d3.scaleThreshold().domain(BURDEN_BINS).range(BURDEN_RAMP);
+// burden categories for the map (Ch.3) and the glyphs (Ch.4b): green → yellow → orange → red as the burden rises
+const GLYPH_BINS = [.48, .52, .56];
+const GLYPH_COLORS = ['#2e9e5b', '#f6d32d', '#f07c1b', '#d62f2f'];
+const GLYPH_LABS = ['Less burdened (< 48%)', 'Moderately (48–52%)', 'Burdened (52–56%)', 'Very burdened (≥ 56%)'];
+const burdenColor = d3.scaleThreshold().domain(GLYPH_BINS).range(GLYPH_COLORS); // shared by the map (Ch.3) and the glyphs (Ch.4b)
 const JOBS = [
   { key: 'teacher', label: 'Elementary school teacher', short: 'Teacher' },
   { key: 'nurse', label: 'Registered nurse', short: 'Nurse' },
@@ -97,7 +97,7 @@ function slope(data) {
     .attr('stroke-opacity', d => named.has(d.short.split(',')[0]) ? 1 : .35);
   lines.selectAll('circle').data(d => [[x0, d.rentG, d], [x1, d.incG, d]]).join('circle')
     .attr('cx', d => d[0]).attr('cy', d => y(d[1])).attr('r', 3).attr('fill', d => color(d[2]))
-    .attr('stroke', '#fcfcfb').attr('stroke-width', 1.5);
+    .attr('stroke', '#1d1d1b').attr('stroke-width', 1.5);
   // direct labels for named metros only (collision-avoided per side)
   const lab = (side) => {
     const key = side === 'L' ? 'rentG' : 'incG';
@@ -135,18 +135,22 @@ function map(burden, cbsaTopo, stateTopo, onSelect) {
   const cbsas = topojson.feature(cbsaTopo, Object.values(cbsaTopo.objects)[0]);
   const proj = d3.geoIdentity().reflectY(true).fitSize([W, H - 10], states);
   const path = d3.geoPath(proj);
-  const ramp = BURDEN_RAMP, color = burdenColor;
+  const ramp = GLYPH_COLORS;
+  // smooth blend through the same four burden colors (legend keeps the four named steps)
+  const color = d3.scaleLinear().domain([.42, .48, .52, .56, .62]).range(['#1f8a4c', '#2e9e5b', '#f6d32d', '#f07c1b', '#d62f2f'])
+    .interpolate(d3.interpolateLab).clamp(true);
   svg.append('g').selectAll('path').data(states.features).join('path').attr('d', path)
-    .attr('fill', '#f0efec').attr('stroke', '#fff').attr('stroke-width', 1);
+    .attr('fill', '#2b2a27').attr('stroke', '#141413').attr('stroke-width', 1);
   const metros = svg.append('g').selectAll('path').data(cbsas.features).join('path').attr('d', path)
-    .attr('stroke', '#fcfcfb').attr('stroke-width', .6).style('cursor', 'pointer');
+    .attr('stroke-width', .8).style('cursor', 'pointer');
   const sel = svg.append('path').attr('fill', 'none').attr('stroke', C.focus).attr('stroke-width', 2.5).attr('pointer-events', 'none');
   let year = 2024;
   const val = f => (burden[f.properties.GEOID] || {})[year];
   function render() {
     d3.select('#year-label').text(year);
     d3.select('#gap-msg').attr('hidden', year === 2020 ? null : true);
-    metros.transition().duration(300).attr('fill', f => { const v = val(f); return v == null ? '#e1e0d9' : color(v); });
+    metros.transition().duration(300).attr('fill', f => { const v = val(f); return v == null ? '#3a3936' : color(v); })
+      .attr('stroke', f => { const v = val(f); return v == null ? '#1d1d1b' : d3.color(color(v)).brighter(.6); });
     const f = cbsas.features.find(f => f.properties.GEOID === state.selected);
     sel.attr('d', f ? path(f) : null);
   }
@@ -160,10 +164,10 @@ function map(burden, cbsaTopo, stateTopo, onSelect) {
 
   d3.select('#year').on('input', e => { year = +e.target.value; render(); });
   render();
-  const labs = BURDEN_LABS;
+  const labs = GLYPH_LABS;
   d3.select('#map-legend').html('<span>Renters paying ≥ 30% of income:</span>' +
     ramp.map((c, i) => `<span><i class="sw" style="background:${c};height:12px;width:22px"></i>${labs[i]}</span>`).join('') +
-    `<span><i class="sw" style="background:#e1e0d9;height:12px;width:22px"></i>No estimate</span>` +
+    `<span><i class="sw" style="background:#3a3936;height:12px;width:22px"></i>No estimate</span>` +
     `<span><i class="sw" style="background:none;border:2.5px solid ${C.focus};height:12px;width:22px"></i>Selected</span>`);
   return { render };
 }
@@ -189,7 +193,7 @@ function scatter(data) {
     .attr('stroke', C.ink2).attr('stroke-dasharray', '6 4').attr('stroke-width', 1.5);
   svg.append('text').attr('class', 'lbl strong').attr('x', x(x1) - 4).attr('y', y(.3 * x1) + 16).attr('text-anchor', 'end').text('30% of income');
   svg.append('text').attr('class', 'lbl').attr('x', m.l + 8).attr('y', m.t + 12).text('Above the line: rent-burdened');
-  svg.append('defs').selectAll('marker').data([['a-muted', '#c3c2b7'], ['a-focus', C.focus]]).join('marker')
+  svg.append('defs').selectAll('marker').data([['a-muted', '#5d5b55'], ['a-focus', C.focus]]).join('marker')
     .attr('id', d => d[0]).attr('viewBox', '0 0 10 10').attr('refX', 6).attr('refY', 5).attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto')
     .append('path').attr('d', 'M0,0L10,5L0,10z').attr('fill', d => d[1]);
   const line = d3.line().x(d => x(d.income)).y(d => y(d.rentYr));
@@ -214,9 +218,9 @@ function scatter(data) {
     const hi = new Set(hover ? [hover] : picked && step === 0 ? [picked] : STEPS[step]);
     paths.each(function (d) {
       const on = hi.has(d.cbsa), s = d3.select(this);
-      s.selectAll('.solid,.bridge,.tail').attr('stroke', on ? C.focus : '#c3c2b7').attr('stroke-width', on ? 2.5 : 1.2).attr('stroke-opacity', on ? 1 : (hi.size ? .45 : .8));
+      s.selectAll('.solid,.bridge,.tail').attr('stroke', on ? C.focus : '#5d5b55').attr('stroke-width', on ? 2.5 : 1.2).attr('stroke-opacity', on ? 1 : (hi.size ? .45 : .8));
       s.select('.tail').attr('marker-end', on ? 'url(#a-focus)' : 'url(#a-muted)');
-      s.select('.start').attr('fill', on ? C.focus : '#c3c2b7').attr('opacity', on ? 1 : .6);
+      s.select('.start').attr('fill', on ? C.focus : '#5d5b55').attr('opacity', on ? 1 : .6);
       s.select('.nm').attr('display', on ? null : 'none');
       if (on) s.raise();
     });
@@ -251,11 +255,11 @@ function morph(data, burden, cbsaTopo, stateTopo) {
   const y = d3.scaleLinear().domain([8000, d3.max(all, d => d.rentYr) * 1.03]).nice().range([H - m.b, m.t]);
   const K = 46; // glyph px per +100% growth
   const b24 = d => (burden[d.cbsa] || {})['2024'];
-  const cls = d => BURDEN_BINS.filter(t => b24(d) >= t).length;
+  const cls = d => GLYPH_BINS.filter(t => b24(d) >= t).length;
 
   const mapLayer = svg.append('g').attr('class', 'm-map').attr('opacity', 0);
   mapLayer.append('g').selectAll('path').data(states.features).join('path').attr('d', geo)
-    .attr('fill', '#f0efec').attr('stroke', '#fff').attr('stroke-width', 1);
+    .attr('fill', '#2b2a27').attr('stroke', '#141413').attr('stroke-width', 1);
   const sctLayer = svg.append('g').attr('class', 'm-sct');
   sctLayer.append('g').attr('class', 'grid').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickSize(-(H - m.t - m.b)).tickFormat(''));
   sctLayer.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(''));
@@ -268,7 +272,7 @@ function morph(data, burden, cbsaTopo, stateTopo) {
     .attr('stroke', C.ink2).attr('stroke-dasharray', '6 4').attr('stroke-width', 1.5);
   sctLayer.append('text').attr('class', 'lbl strong').attr('x', x(x1) - 4).attr('y', y(.3 * x1) + 16).attr('text-anchor', 'end').text('30% of income');
 
-  svg.append('defs').selectAll('marker').data(BURDEN_RAMP.concat([C.focus])).join('marker')
+  svg.append('defs').selectAll('marker').data(GLYPH_COLORS.concat([C.focus])).join('marker')
     .attr('id', (c, i) => 'mk' + i).attr('viewBox', '0 0 10 10').attr('refX', 5).attr('refY', 5)
     .attr('markerWidth', 4).attr('markerHeight', 4).attr('orient', 'auto')
     .append('path').attr('d', 'M0,0L10,5L0,10z').attr('fill', c => c);
@@ -300,9 +304,9 @@ function morph(data, burden, cbsaTopo, stateTopo) {
     .text(d => d.short.split(/[-,/]/)[0]);
   let mode = 'scatter';
   function style() {
-    trails.attr('stroke', d => d.cbsa === state.selected ? C.focus : BURDEN_RAMP[d.cls])
+    trails.attr('stroke', d => d.cbsa === state.selected ? C.focus : GLYPH_COLORS[d.cls])
       .attr('stroke-width', d => d.cbsa === state.selected ? 3 : 2)
-      .attr('marker-end', d => `url(#mk${d.cbsa === state.selected ? 5 : d.cls})`);
+      .attr('marker-end', d => `url(#mk${d.cbsa === state.selected ? GLYPH_COLORS.length : d.cls})`);
     items.filter(d => d.cbsa === state.selected).raise();
     const LAB = new Set(['38060', '45300', '41860', '35620', '39300', '29820', '19100']);
     LAB.add(state.selected);
@@ -340,61 +344,14 @@ function morph(data, burden, cbsaTopo, stateTopo) {
   }), { threshold: 0.55 });
   io.observe(document.querySelector('#morph'));
   // legend with a worked glyph key
-  d3.select('#morph-legend').html('<span>2024 renters burdened:</span>' +
-    BURDEN_RAMP.map((c, i) => `<span><i class="sw" style="background:${c};height:4px;width:22px"></i>${BURDEN_LABS[i]}</span>`).join('') +
-    `<span class="glyph-key"><svg width="62" height="34" aria-hidden="true"><path d="M6,30L30,6" stroke="${C.muted}" stroke-width="1.2"/><path d="M6,30L14,16L20,4" stroke="${C.up}" stroke-width="2" fill="none"/><path d="M6,30L24,22L40,16" stroke="${C.down}" stroke-width="2" fill="none"/></svg>Grey tick = equal growth. Steeper (red) = rent outpaced income; flatter (blue) = income kept pace. Arrow points to 2024.</span>`);
+  d3.select('#morph-legend').html('<span>Renters burdened, 2024:</span>' +
+    GLYPH_COLORS.map((c, i) => `<span><i class="sw" style="background:${c};height:4px;width:22px"></i>${GLYPH_LABS[i]}</span>`).join('') +
+    `<span><i class="sw" style="background:${C.focus};height:4px;width:22px"></i>Selected metro</span>` +
+    `<span class="glyph-key"><svg width="62" height="34" aria-hidden="true"><path d="M6,30L30,6" stroke="${C.muted}" stroke-width="1.2"/><path d="M6,30L14,16L20,4" stroke="${C.ink2}" stroke-width="2" fill="none"/><path d="M6,30L24,22L40,16" stroke="${C.ink2}" stroke-width="2" fill="none" stroke-dasharray="4 2"/></svg>Grey tick = equal growth. Steeper than the tick = rent outpaced income; flatter = income kept pace. Arrow points to 2024.</span>`);
 }
 
 // ---------- Chapter 5: jobs vs. income needed ----------
 function jobs(metros, top50, byCode) {
-  const sorted = metros.slice().sort((a, b) => d3.ascending(a.short, b.short));
-  const sel = d3.select('#jobs-metro');
-  sel.selectAll('option').data(sorted).join('option').attr('value', d => d.cbsa).text(d => d.short);
-  sel.property('value', state.selected).on('change', e => { select(e.target.value, 'jobs'); render(); renderGaps(); });
-  const shown = new Set(JOBS.map(j => j.key));
-  const chips = d3.select('#jobs-chips').selectAll('button').data(JOBS).join('button').attr('type', 'button')
-    .attr('class', 'chip').text(j => j.short).attr('aria-pressed', true)
-    .on('click', function (ev, j) {
-      if (shown.has(j.key) && shown.size > 1) shown.delete(j.key); else shown.add(j.key);
-      chips.attr('aria-pressed', j2 => shown.has(j2.key)); render();
-    });
-  const W = 960, rowH = 46, m = { t: 34, r: 150, b: 30, l: 200 };
-  const svg = d3.select('#jobs').append('svg').attr('viewBox', [0, 0, W, m.t + rowH * JOBS.length + m.b]);
-  const x = d3.scaleLinear().range([m.l, W - m.r]);
-  const gx = svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${m.t + rowH * JOBS.length})`);
-  const gGrid = svg.append('g').attr('class', 'grid');
-  const gBars = svg.append('g');
-  const ref = svg.append('g');
-  ref.append('line').attr('class', 'refl').attr('stroke', C.ink).attr('stroke-width', 2).attr('stroke-dasharray', '6 4');
-  ref.append('text').attr('class', 'lbl strong reft').attr('text-anchor', 'middle');
-  function render() {
-    const d = byCode.get(state.selected) || byCode.get('38060');
-    sel.property('value', d.cbsa);
-    const rows = JOBS.filter(j => shown.has(j.key)).map(j => ({ j, v: d.wage[j.key] }));
-    const max = d3.max([d.need, ...rows.map(r => r.v || 0)]);
-    x.domain([0, max * 1.05]).nice();
-    const y = d3.scaleBand().domain(rows.map(r => r.j.key)).range([m.t, m.t + rowH * rows.length]).padding(0.28);
-    const t = svg.transition().duration(600);
-    svg.attr('viewBox', [0, 0, W, m.t + rowH * rows.length + m.b]);
-    gx.attr('transform', `translate(0,${m.t + rowH * rows.length})`).transition(t).call(d3.axisBottom(x).ticks(6).tickFormat(fmtK));
-    gGrid.selectAll('line').data(x.ticks(6)).join('line').attr('y1', m.t - 4).attr('y2', m.t + rowH * rows.length).transition(t).attr('x1', x).attr('x2', x);
-    const row = gBars.selectAll('g.row').data(rows, r => r.j.key).join(enter => {
-      const g = enter.append('g').attr('class', 'row').attr('transform', r => `translate(0,${y(r.j.key)})`);
-      g.append('text').attr('class', 'lbl jl').attr('x', m.l - 10).attr('text-anchor', 'end');
-      g.append('rect').attr('x', m.l).attr('width', 0).attr('rx', 3);
-      g.append('text').attr('class', 'lbl vl');
-      return g;
-    });
-    row.transition(t).attr('transform', r => `translate(0,${y(r.j.key)})`);
-    row.select('.jl').attr('y', y.bandwidth() / 2 + 4).text(r => r.j.label).style('font-size', '13px').attr('fill', C.ink);
-    row.select('rect').attr('height', y.bandwidth()).transition(t)
-      .attr('width', r => r.v ? x(r.v) - m.l : 0).attr('fill', r => r.v >= d.need ? C.down : C.up);
-    row.select('.vl').attr('y', y.bandwidth() / 2 + 4).transition(t).attr('x', r => (r.v ? x(r.v) : m.l) + 8)
-      .text(r => r.v ? `${fmtK1(r.v)} · ${r.v >= d.need ? fmtK1(r.v - d.need) + ' to spare' : fmtK1(d.need - r.v) + ' short'}` : 'not published');
-    ref.select('.refl').transition(t).attr('x1', x(d.need)).attr('x2', x(d.need)).attr('y1', m.t - 12).attr('y2', m.t + rowH * rows.length);
-    ref.select('.reft').transition(t).attr('x', x(d.need)).attr('y', m.t - 18).text(`Needed for typical rent in ${d.short.split(',')[0]}: ${fmtK1(d.need)}`);
-    ref.raise();
-  }
   // ---- diverging gap chart across the top 49
   let gapJob = 'teacher';
   const segs = d3.select('#gap-job').selectAll('button').data(JOBS).join('button').attr('type', 'button')
@@ -422,7 +379,7 @@ function jobs(metros, top50, byCode) {
       g.append('rect').attr('class', 'bar').attr('y', 2).attr('height', G.row - 4).attr('x', gxs(0)).attr('width', 0);
       return g;
     }, update => update, exit => exit.remove());
-    row.on('click', (ev, r) => { select(r.d.cbsa, 'gaps'); render(); renderGaps(); })
+    row.on('click', (ev, r) => { select(r.d.cbsa, 'gaps'); renderGaps(); })
       .on('mousemove', (ev, r) => showTip(ev, `<b>${r.d.name}</b><br><span class="r">${JOBS.find(j => j.key === gapJob).label}: ${fmtUSD(r.d.wage[gapJob])}<br>Needed for typical rent: ${fmtUSD(r.d.need)}<br>${r.gap >= 0 ? fmtUSD(r.gap) + ' to spare' : fmtUSD(-r.gap) + ' short'}</span>`))
       .on('mouseleave', hideTip);
     row.transition(t).attr('transform', r => `translate(0,${yy.get(r.d.cbsa)})`);
@@ -440,8 +397,8 @@ function jobs(metros, top50, byCode) {
          software: 'Software developers can afford every one of them.',
          all: 'Even in the most affordable large markets, the median wage falls short of the income a typical new lease requires.' })[gapJob]);
   }
-  bus.on('select.jobs', () => { render(); renderGaps(); });
-  render(); renderGaps();
+  bus.on('select.jobs', () => renderGaps());
+  renderGaps();
 }
 
 // ---------- Chapter 6: budget treemap ----------
@@ -450,7 +407,7 @@ function budget(B, byCode) {
   const svg = d3.select('#treemap').append('svg').attr('viewBox', [0, 0, W, H]).attr('role', 'img')
     .attr('aria-label', 'Treemap of a one-adult household budget');
   const CAT = ['Housing', 'Transportation', 'Taxes', 'Other necessities', 'Health care', 'Food'];
-  const col = { 'Housing': C.focus, 'Transportation': '#9e9c93', 'Taxes': '#b9b7ae', 'Other necessities': '#d3d1c8', 'Health care': '#c7c5bb', 'Food': '#e4e2da' };
+  const col = { 'Housing': '#eb6834', 'Transportation': '#8a877f', 'Taxes': '#75736c', 'Other necessities': '#615f59', 'Health care': '#4f4e49', 'Food': '#403f3b' };
   const Tmax = d3.max(B.metros, d => d.total);
   const layouts = B.metros.map(mt => {
     const s = Math.sqrt(mt.total / Tmax), w = W * s, h = H * s;
@@ -511,7 +468,7 @@ function closer(metros, byCode) {
   const W = 960, H = 110, m = { l: 20, r: 20 };
   const svg = d3.select('#gauge').append('svg').attr('viewBox', [0, 0, W, H]);
   const x = d3.scaleLinear().range([m.l, W - m.r]);
-  svg.append('rect').attr('class', 'track').attr('x', m.l).attr('y', 40).attr('width', W - m.l - m.r).attr('height', 22).attr('rx', 11).attr('fill', '#f0efec');
+  svg.append('rect').attr('class', 'track').attr('x', m.l).attr('y', 40).attr('width', W - m.l - m.r).attr('height', 22).attr('rx', 11).attr('fill', '#2b2a27');
   const bar = svg.append('rect').attr('x', m.l).attr('y', 40).attr('height', 22).attr('rx', 11);
   const need = svg.append('line').attr('y1', 28).attr('y2', 74).attr('stroke', C.ink).attr('stroke-width', 2.5).attr('stroke-dasharray', '5 3');
   const needT = svg.append('text').attr('class', 'lbl strong').attr('y', 20);
