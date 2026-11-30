@@ -121,3 +121,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
   .budget-side .big, .answer .big { font-size: 32px; }
 }
 #jobs .vl, #morph text.lbl { paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
+.data-sources ul { color: var(--text-secondary); padding-left: 20px; font-size: 14px; }
+.data-sources li { margin: 4px 0; }
+.data-sources a { color: var(--down); }
+.findings ul { padding-left: 20px; max-width: 80ch; }
+.findings li { margin: 10px 0; color: var(--text-secondary); }
+.findings li strong { color: var(--text-primary); }

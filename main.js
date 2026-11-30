@@ -53,7 +53,6 @@ Promise.all([
   jobs(metros, top50, byCode);
   budget(budgetData, byCode);
   closer(metros, byCode);
-  dataTable(top50, burden);
   bus.on('select.scatter', code => scatterApi.select(code));
   bus.on('select.map', code => mapApi.render());
 }).catch(err => {
@@ -72,7 +71,6 @@ function hook(phx) {
   ];
   d3.select('#hook-tiles').selectAll('.tile').data(tiles).join('div').attr('class', 'tile')
     .html(d => `<div class="lab">${d.lab}</div><div class="val">${d.val}</div><div class="sub">${d.sub}</div>`);
-  d3.select('#hook-note').text('2024 values. Rent: Zillow ZORI annual average. Income and burden: ACS 1-year, Phoenix-Mesa-Chandler metro.');
 }
 
 // ---------- Chapter 2: slope chart ----------
@@ -487,7 +485,7 @@ function budget(B, byCode) {
     d3.select('#budget-side').html(
       `<div class="big">${fmtUSD(mt.total)}<span>/yr</span></div><div class="cap">for one adult to live modestly in ${mt.name} (${fmtUSD(mt.total / 12)} a month)</div>` +
       `<div class="kv"><span>Housing</span><b>${fmtUSD(mt.items.Housing / 12)}/mo · ${fmtPct(mt.items.Housing / mt.total)}</b></div>` +
-      `<div class="kv"><span>Median wage, all jobs (BLS)</span><b>${fmtUSD(wage)}</b></div>` +
+      `<div class="kv"><span>Median wage, all jobs</span><b>${fmtUSD(wage)}</b></div>` +
       `<div class="kv"><span>Shortfall for the median worker</span><b style="color:${C.up}">${fmtUSD(mt.total - wage)}</b></div>` +
       `<p class="note">Housing takes about the same share in both metros (${fmtPct(B.metros[0].items.Housing / B.metros[0].total)} vs. ${fmtPct(B.metros[1].items.Housing / B.metros[1].total)}), but every category costs more in San Francisco, and taxes rise fastest. In both places the median worker earns less than a single adult’s basic budget.</p>`);
   }
@@ -496,8 +494,12 @@ function budget(B, byCode) {
 }
 
 // ---------- Chapter 7: pick your metro and job ----------
+// a short list of well-known cities keeps the picker simple
+const CLOSE_CITIES = ['35620', '31080', '16980', '26420', '38060', '37980', '41740', '19100', '12420', '41860',
+  '42660', '19740', '47900', '14460', '34980', '29820', '38900', '12060', '33100', '45300'];
 function closer(metros, byCode) {
-  const sorted = metros.slice().sort((a, b) => d3.ascending(a.short, b.short));
+  const sorted = CLOSE_CITIES.map(c => byCode.get(c)).sort((a, b) => d3.ascending(a.short, b.short));
+  metros = sorted;
   const ms = d3.select('#close-metro');
   ms.selectAll('option').data(sorted).join('option').attr('value', d => d.cbsa).text(d => d.short);
   ms.property('value', state.selected);
@@ -529,7 +531,7 @@ function closer(metros, byCode) {
       const n = metros.filter(o => (jk === 'custom' ? wage : o.wage[jk]) >= o.need).length, nn = metros.filter(o => jk === 'custom' || o.wage[jk]).length;
       html += `<p class="verdict ${gap >= 0 ? 'ok' : 'short'}">${who} ${gap >= 0 ? `would have <b>${fmtUSD(gap)}</b> to spare` : `would fall <b>${fmtUSD(-gap)}</b> short`}.</p>` +
         `<p>30% of that income covers ${fmtUSD(afford)} a month in rent; the typical asking rent in 2024 was ${fmtUSD(rent)}. ` +
-        `${jk === 'custom' ? 'That salary' : 'That job'} clears the bar in <b>${n} of ${nn}</b> metros we cover.</p>`;
+        `${jk === 'custom' ? 'That salary' : 'That job'} clears the bar in <b>${n} of ${nn}</b> of these cities.</p>`;
     }
     d3.select('#close-answer').html(html);
     const max = Math.max(d.need, wage || 0) * 1.12;
@@ -543,33 +545,6 @@ function closer(metros, byCode) {
   }
   ms.on('change', () => { select(ms.property('value'), 'closer'); render(); });
   js.on('change', render); sal.on('input', render);
-  bus.on('select.closer', code => { ms.property('value', code); render(); });
-  render();
-}
-
-// ---------- Accessible table view ----------
-function dataTable(top50, burden) {
-  const cols = [
-    ['Metro', d => d.short, d => d.short],
-    ['Rent 2015', d => d.a.zori, d => fmtUSD(d.a.zori)], ['Rent 2024', d => d.b.zori, d => fmtUSD(d.b.zori)],
-    ['Rent growth', d => d.rentG, d => fmtSgn(d.rentG)],
-    ['Renter income 2015', d => d.a.income, d => fmtUSD(d.a.income)], ['Renter income 2024', d => d.b.income, d => fmtUSD(d.b.income)],
-    ['Income growth', d => d.incG, d => fmtSgn(d.incG)],
-    ['Burdened 2024', d => (burden[d.cbsa] || {})['2024'], d => fmtPct1((burden[d.cbsa] || {})['2024'])],
-    ['Income needed 2024', d => d.need, d => fmtUSD(d.need)],
-  ];
-  let sortI = 3, asc = false;
-  const table = d3.select('#data-table').append('table');
-  const thead = table.append('thead').append('tr');
-  const tbody = table.append('tbody');
-  thead.selectAll('th').data(cols).join('th').attr('scope', 'col')
-    .append('button').attr('type', 'button').text(c => c[0])
-    .on('click', (ev, c) => { const i = cols.indexOf(c); asc = sortI === i ? !asc : i === 0; sortI = i; render(); });
-  function render() {
-    thead.selectAll('th').attr('aria-sort', (c, i) => i === sortI ? (asc ? 'ascending' : 'descending') : 'none');
-    const rows = top50.slice().sort((a, b) => (asc ? d3.ascending : d3.descending)(cols[sortI][1](a), cols[sortI][1](b)));
-    tbody.selectAll('tr').data(rows, d => d.cbsa).join('tr').order()
-      .selectAll('td').data(d => cols.map(c => c[2](d))).join('td').text(v => v);
-  }
+  bus.on('select.closer', code => { if (CLOSE_CITIES.includes(code)) { ms.property('value', code); render(); } });
   render();
 }

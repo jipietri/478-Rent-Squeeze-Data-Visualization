@@ -21,7 +21,6 @@
     <h2><span class="num">1</span> A Phoenix renter and the 30% rule</h2>
     <p>Housing is “affordable” when it costs no more than 30% of income. Renters who pay more than that are <em>rent-burdened</em>. In Phoenix, rent grew faster than renters’ incomes, and a year of typical rent crossed 30% of the median renter’s income.</p>
     <div class="tiles" id="hook-tiles"></div>
-    <p class="note" id="hook-note"></p>
   </section>
 
   <!-- Chapter 2: Growth gap -->
@@ -79,7 +78,7 @@
   <!-- Chapter 5: Real jobs -->
   <section class="chapter" id="ch-jobs">
     <h2><span class="num">5</span> Can a teacher, nurse, retail worker or software developer afford it?</h2>
-    <p>The dashed line is the income needed to rent a typical home at 30%: a year of 2024 asking rent divided by 0.30. Bars are what each job’s median worker earned in that metro in May 2024 (BLS). Red bars fall short; blue bars clear the line.</p>
+    <p>The dashed line is the income needed to rent a typical home at 30%: a year of 2024 asking rent divided by 0.30. Bars are what each job’s median worker earned in that metro in May 2024. Red bars fall short; blue bars clear the line.</p>
     <div class="controls">
       <label for="jobs-metro">Metro</label>
       <select id="jobs-metro"></select>
@@ -109,7 +108,6 @@
       <div class="chart" id="treemap"></div>
       <div class="budget-side" id="budget-side"></div>
     </div>
-    <p class="note">EPI housing costs use HUD Fair Market Rents, which run below Zillow’s typical asking rent for new leases. Taxes include federal, state and payroll taxes. 2025 dollars.</p>
   </section>
 
   <!-- Chapter 7: Close -->
@@ -127,21 +125,28 @@
     <div class="chart" id="gauge"></div>
   </section>
 
-  <section class="chapter caveats">
-    <h2>Notes, caveats and data</h2>
+  <section class="chapter findings" id="findings">
+    <h2>Key findings</h2>
     <ul>
-      <li><strong>Two kinds of rent.</strong> Zillow’s ZORI is the typical <em>asking</em> rent on new leases; the Census ACS measures rent actually paid by all renters, including long-time tenants. We compare their trends and ratios, not their levels.</li>
-      <li><strong>2020 is a gap.</strong> The Census did not release standard 2020 ACS 1-year estimates, so the map shows no data for 2020 and the paths bridge it with a dotted line.</li>
-      <li><strong>Nominal dollars.</strong> Rent and income are as published, not adjusted for inflation. Because both are nominal, their ratio and relative growth are still comparable.</li>
-      <li><strong>Margins of error.</strong> ACS estimates have sampling error, which is larger for smaller metros.</li>
-      <li><strong>Wages are by workplace, rent by metro.</strong> BLS OEWS medians cover all workers in an occupation in the metro, full- and part-time; a single wage is compared to the rent for one household.</li>
+      <li><strong>Rent outran renters’ incomes in 27 of the 49 largest markets</strong> from 2015 to 2024. Phoenix rent rose 83% while renter income rose 72%, and a year of typical rent went from 29% to 31% of the median renter’s income.</li>
+      <li><strong>The squeeze is not only a Sun Belt story.</strong> The widest rent-minus-income gaps were in Providence (+31 points) and Tampa (+28), with Hartford, Las Vegas and Atlanta close behind.</li>
+      <li><strong>The expensive coasts moved the other way.</strong> In San Jose and San Francisco, renter incomes (+63%, +52%) grew about twice as fast as rent (+25%, +24%), pulling them toward the 30% line.</li>
+      <li><strong>The typical new lease is out of reach for the typical worker.</strong> In none of the 49 largest markets does the median wage cover typical asking rent at 30%. A retail salesperson falls short in all 216 metros we cover, a teacher clears the bar in 24 of the 49, and nurses and software developers clear it almost everywhere.</li>
+      <li><strong>A basic budget outruns the median wage.</strong> One adult needs about $57,400 a year in Phoenix and $83,000 in San Francisco, more than the median worker earns in either city.</li>
     </ul>
-    <details class="data-table">
-      <summary>Show the data as a table (49 largest markets)</summary>
-      <div class="table-wrap" id="data-table"></div>
-    </details>
-    <p class="sources"><strong>Sources.</strong> Zillow Observed Rent Index (ZORI, smoothed, all homes plus multifamily, metro), 2015–2024 · U.S. Census Bureau, American Community Survey 1-year tables B25064, B25070, B25119, 2015–2019 and 2021–2024 · BLS Occupational Employment and Wage Statistics, May 2024 metropolitan file (occupations 25-2021, 29-1141, 41-2031, 15-1252) · Economic Policy Institute Family Budget Calculator, 2026 release · Census 2024 Gazetteer and cartographic boundary files · Harvard JCHS, <em>America’s Rental Housing</em>. Built with D3 v7.</p>
   </section>
+
+  <footer class="chapter data-sources">
+    <h2>Data sources</h2>
+    <ul>
+      <li><a href="https://www.zillow.com/research/data/">Zillow Observed Rent Index (ZORI)</a>, metro, smoothed, all homes plus multifamily, 2015–2024</li>
+      <li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/">U.S. Census Bureau, American Community Survey 1-year</a>, tables B25064, B25070, B25119</li>
+      <li><a href="https://www.bls.gov/oes/tables.htm">BLS Occupational Employment and Wage Statistics</a>, May 2024 metropolitan file</li>
+      <li><a href="https://www.epi.org/resources/budget/">Economic Policy Institute Family Budget Calculator</a>, 2026 release</li>
+      <li><a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">Census 2024 Gazetteer</a> and <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">cartographic boundary files</a></li>
+      <li><a href="https://www.jchs.harvard.edu/americas-rental-housing-2024">Harvard Joint Center for Housing Studies, America’s Rental Housing</a></li>
+    </ul>
+  </footer>
 
   <div class="tooltip" id="tip" role="tooltip"></div>
 </main>
