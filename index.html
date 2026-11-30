@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rent Squeeze — What Do You Need to Earn to Live Where You Work?</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="viz-root">
+
+  <header class="hero">
+    <p class="kicker">CSE 478 Data Visualization · Fall 2026 · Sophia Marinova &amp; Jose Pietri</p>
+    <h1>The Rent Squeeze</h1>
+    <p class="dek">What do you need to earn to live where you work?</p>
+    <p class="intro">In 2024 a record 22.7 million U.S. renter households were cost-burdened, about half of all renters (Harvard Joint Center for Housing Studies). We follow the typical rent and the typical renter’s income in the largest U.S. metros from 2015 to 2024 to test one idea: that the fastest rent growth was in Sun Belt metros like Phoenix, and that incomes there did not keep up. Then we ask what real jobs pay, and whether that is enough.</p>
+  </header>
+
+  <!-- Chapter 1: Hook -->
+  <section class="chapter" id="ch-hook">
+    <h2><span class="num">1</span> A Phoenix renter and the 30% rule</h2>
+    <p>Housing is “affordable” when it costs no more than 30% of income. Renters who pay more than that are <em>rent-burdened</em>. In Phoenix, rent grew faster than renters’ incomes, and a year of typical rent crossed 30% of the median renter’s income.</p>
+    <div class="tiles" id="hook-tiles"></div>
+    <p class="note" id="hook-note"></p>
+  </section>
+
+  <!-- Chapter 2: Growth gap -->
+  <section class="chapter" id="ch-slope">
+    <h2><span class="num">2</span> In 27 of the 49 largest metros, rent grew faster than renters’ incomes</h2>
+    <p>Each line is one of the largest U.S. rental markets (49 of Zillow’s top 50 have complete data). The left end is how much typical asking rent rose from 2015 to 2024. The right end is how much the median renter household’s income rose. A line that falls left to right means rent outpaced income.</p>
+    <div class="legend" id="slope-legend"></div>
+    <div class="chart" id="slope"></div>
+    <p class="takeaway">The hypothesis holds only in part. Phoenix had the third-fastest rent growth (+83%), but the widest rent-minus-income gaps were in Providence (+31 points) and Tampa (+28), and Hartford is close behind. Meanwhile, on the expensive coasts incomes grew faster than rent.</p>
+  </section>
+
+  <!-- Chapter 3: Geography -->
+  <section class="chapter" id="ch-map">
+    <h2><span class="num">3</span> Where renters are burdened</h2>
+    <p>Share of renter households paying 30% or more of income on rent, by metro area. Drag the slider to move through time. Click a metro to follow it through the rest of the story.</p>
+    <div class="controls">
+      <label for="year">Year <strong id="year-label">2024</strong></label>
+      <input type="range" id="year" min="2015" max="2024" step="1" value="2024" aria-label="Year">
+      <span class="gap-msg" id="gap-msg" hidden>No 2020 ACS 1-year estimates were released (pandemic data collection). The map shows a gap.</span>
+    </div>
+    <div class="chart" id="map"></div>
+    <div class="legend" id="map-legend"></div>
+  </section>
+
+  <!-- Chapter 4: Trajectories (scrollytelling) -->
+  <section class="chapter" id="ch-traj">
+    <h2><span class="num">4</span> Each metro’s path through income–rent space</h2>
+    <div class="scrolly">
+      <div class="sticky"><div class="chart" id="scatter"></div></div>
+      <div class="steps">
+        <div class="step" data-step="0"><p>The x-axis is the median income of renter households; the y-axis is a year of typical asking rent (Zillow ZORI × 12). The dashed line is the 30% rule: above it, the typical new lease costs more than 30% of the typical renter’s income. Each path runs from 2015 to 2024; the dotted piece bridges 2020, which has no ACS estimate.</p></div>
+        <div class="step" data-step="1"><p><strong>Phoenix</strong> started 2015 just <em>below</em> the line: a year of typical rent was 29% of the median renter’s income. Rent then rose faster than income, and by 2024 Phoenix had crossed it (31%).</p></div>
+        <div class="step" data-step="2"><p>The expensive coasts look different. <strong>San Francisco</strong> and <strong>San Jose</strong> are still above the line, but incomes grew faster than rent, so their paths moved <em>toward</em> it (SF: 45% → 37%).</p></div>
+        <div class="step" data-step="3"><p>Sun Belt metros moved the other way, <em>away</em> from the line: <br> <strong>Tampa</strong>: 35% → 42% <br> <strong>Las Vegas</strong>: 32% → 37% <br> <strong>Atlanta</strong>: 31% → 34% <br> Hover any path to compare.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 4b: Innovative view, trajectory glyph morph -->
+  <section class="chapter" id="ch-morph">
+    <h2><span class="num">4b</span> From paths to places</h2>
+    <p>The paths above show <em>how</em> each metro changed but not <em>where</em> it is. Here every path shrinks into a small glyph and flies to its metro on the map. In a glyph, right is renter income growth and up is rent growth, both measured from 2015. The grey tick shows equal growth: a glyph <em>steeper</em> than its tick means rent outpaced income. Color is the 2024 share of renters who are rent-burdened.</p>
+    <div class="controls" role="group" aria-label="View">
+      <div class="seg" id="morph-toggle">
+        <button type="button" data-mode="scatter" aria-pressed="true">Income–rent paths</button>
+        <button type="button" data-mode="map" aria-pressed="false">Glyphs on the map</button>
+      </div>
+      <span class="hint">Hover a glyph for values; click to select that metro.</span>
+    </div>
+    <div class="chart" id="morph"></div>
+    <div class="legend" id="morph-legend"></div>
+    <p class="takeaway">Glyphs steeper than their ticks cluster in Florida, the Southeast, Arizona, Nevada and inland California, but also in New England (Providence, Hartford). Flat glyphs, where income outran rent, line the Pacific coast and the Northeast corridor.</p>
+  </section>
+
+  <!-- Chapter 5: Real jobs -->
+  <section class="chapter" id="ch-jobs">
+    <h2><span class="num">5</span> Can a teacher, nurse, retail worker or software developer afford it?</h2>
+    <p>The dashed line is the income needed to rent a typical home at 30%: a year of 2024 asking rent divided by 0.30. Bars are what each job’s median worker earned in that metro in May 2024 (BLS). Red bars fall short; blue bars clear the line.</p>
+    <div class="controls">
+      <label for="jobs-metro">Metro</label>
+      <select id="jobs-metro"></select>
+      <div class="chips" id="jobs-chips" role="group" aria-label="Jobs to show"></div>
+    </div>
+    <div class="chart" id="jobs"></div>
+    <h3 class="sub-h">The affordability gap across the 49 largest markets</h3>
+    <p>Median wage minus income needed. Left of zero, the typical worker in that job would be rent-burdened by a typical new lease. Click a row to select that metro.</p>
+    <div class="controls">
+      <div class="seg" id="gap-job" role="group" aria-label="Job"></div>
+    </div>
+    <div class="chart" id="gaps"></div>
+    <p class="takeaway" id="jobs-takeaway"></p>
+  </section>
+
+  <!-- Chapter 6: Budget -->
+  <section class="chapter" id="ch-budget">
+    <h2><span class="num">6</span> What rent crowds out</h2>
+    <p>A modest but adequate budget for one adult with no children, from the Economic Policy Institute. Box area is proportional to dollars, so the San Francisco budget is drawn larger. Toggle between the two metros.</p>
+    <div class="controls">
+      <div class="seg" id="budget-toggle" role="group" aria-label="Metro">
+        <button type="button" data-i="0" aria-pressed="true">Phoenix</button>
+        <button type="button" data-i="1" aria-pressed="false">San Francisco</button>
+      </div>
+    </div>
+    <div class="budget-wrap">
+      <div class="chart" id="treemap"></div>
+      <div class="budget-side" id="budget-side"></div>
+    </div>
+    <p class="note">EPI housing costs use HUD Fair Market Rents, which run below Zillow’s typical asking rent for new leases. Taxes include federal, state and payroll taxes. 2025 dollars.</p>
+  </section>
+
+  <!-- Chapter 7: Close -->
+  <section class="chapter closer" id="ch-close">
+    <h2><span class="num">7</span> Your turn: what would you need to earn?</h2>
+    <p>Pick where you would work and what you would do.</p>
+    <div class="controls">
+      <label for="close-metro">I want to live in</label>
+      <select id="close-metro"></select>
+      <label for="close-job">and work as</label>
+      <select id="close-job"></select>
+      <span id="custom-wrap" hidden><label for="close-salary">earning $</label><input type="number" id="close-salary" min="0" step="1000" value="60000" inputmode="numeric"></span>
+    </div>
+    <div class="answer" id="close-answer" aria-live="polite"></div>
+    <div class="chart" id="gauge"></div>
+  </section>
+
+  <section class="chapter caveats">
+    <h2>Notes, caveats and data</h2>
+    <ul>
+      <li><strong>Two kinds of rent.</strong> Zillow’s ZORI is the typical <em>asking</em> rent on new leases; the Census ACS measures rent actually paid by all renters, including long-time tenants. We compare their trends and ratios, not their levels.</li>
+      <li><strong>2020 is a gap.</strong> The Census did not release standard 2020 ACS 1-year estimates, so the map shows no data for 2020 and the paths bridge it with a dotted line.</li>
+      <li><strong>Nominal dollars.</strong> Rent and income are as published, not adjusted for inflation. Because both are nominal, their ratio and relative growth are still comparable.</li>
+      <li><strong>Margins of error.</strong> ACS estimates have sampling error, which is larger for smaller metros.</li>
+      <li><strong>Wages are by workplace, rent by metro.</strong> BLS OEWS medians cover all workers in an occupation in the metro, full- and part-time; a single wage is compared to the rent for one household.</li>
+    </ul>
+    <details class="data-table">
+      <summary>Show the data as a table (49 largest markets)</summary>
+      <div class="table-wrap" id="data-table"></div>
+    </details>
+    <p class="sources"><strong>Sources.</strong> Zillow Observed Rent Index (ZORI, smoothed, all homes plus multifamily, metro), 2015–2024 · U.S. Census Bureau, American Community Survey 1-year tables B25064, B25070, B25119, 2015–2019 and 2021–2024 · BLS Occupational Employment and Wage Statistics, May 2024 metropolitan file (occupations 25-2021, 29-1141, 41-2031, 15-1252) · Economic Policy Institute Family Budget Calculator, 2026 release · Census 2024 Gazetteer and cartographic boundary files · Harvard JCHS, <em>America’s Rental Housing</em>. Built with D3 v7.</p>
+  </section>
+
+  <div class="tooltip" id="tip" role="tooltip"></div>
+</main>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

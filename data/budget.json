@@ -1,0 +1,10 @@
+{
+  "source": "Economic Policy Institute, Family Budget Calculator (March 2026 release, 2025 dollars), 1 adult with no children",
+  "household": "1 adult, no children",
+  "metros": [
+    {"cbsa": "38060", "name": "Phoenix", "epi_area": "Phoenix/Mesa/Scottsdale metro area",
+     "items": {"Housing": 18360, "Food": 4116, "Transportation": 12250, "Health care": 4824, "Other necessities": 6978, "Taxes": 10860}, "total": 57390},
+    {"cbsa": "41860", "name": "San Francisco", "epi_area": "San Francisco metro area",
+     "items": {"Housing": 27300, "Food": 5629, "Transportation": 11619, "Health care": 7299, "Other necessities": 10224, "Taxes": 20936}, "total": 83007}
+  ]
+}
